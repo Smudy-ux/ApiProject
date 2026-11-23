@@ -58,3 +58,31 @@ Feature: Spartans
       | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk | Smithson                                            | Oxford University | Computer Science | 2        | true      | FirstName  |
       | Janette                                             | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk | Oxford University | Computer Science | 2        | true      | LastName   |
       | Janette                                             | Smithson                                            | Oxford University | Computer Science | 999      | true      | CourseId   |
+
+  @Happy
+  Scenario: Get one spartan by id
+    When I have a valid token
+    And I request spartan "1"
+    Then the response status should be 200
+    And the response should contain spartan 1 "Sparty" "McFly" on course "TECH 300" in stream "C# Dev"
+
+  @Sad
+  Scenario: Get one spartan with an invalid token
+    When I don't have a valid token
+    And I request spartan "1"
+    Then the response status should be 401
+
+  @Sad
+  Scenario Outline: Get a spartan with an invalid id
+    When I have a valid token
+    And I request spartan "<id>"
+    Then the response status should be <status>
+
+    Examples:
+      | id  | status |
+      | 0   | 404    |
+      | -1  | 404    |
+      | 999 | 404    |
+      | abc | 400    |
+      | 1.5 | 400    |
+      | !@# | 400    |
