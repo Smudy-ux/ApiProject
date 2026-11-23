@@ -111,4 +111,26 @@ public class SpartansSteps {
                         + " but errors were: " + context.getResponse().jsonPath().getMap("errors"),
                 messages, allOf(notNullValue(), not(empty())));
     }
+
+    @And("I request spartan {string}")
+    public void iRequestSpartan(String id) {
+        Response response = spartanRequest()
+                .pathParam("id", id)
+                .when()
+                .get("/{id}");
+
+        context.setResponse(response);
+    }
+
+    @Then("the response should contain spartan {int} {string} {string} on course {string} in stream {string}")
+    public void theResponseShouldContainSpartan(int id, String firstName, String lastName, String course, String stream) {
+        SpartansItem spartan = context.getResponse().as(SpartansItem.class);
+
+        MatcherAssert.assertThat(spartan.getId(), equalTo(id));
+        MatcherAssert.assertThat(spartan.getFirstName(), equalTo(firstName));
+        MatcherAssert.assertThat(spartan.getLastName(), equalTo(lastName));
+        MatcherAssert.assertThat(spartan.getCourse(), equalTo(course));
+        MatcherAssert.assertThat(spartan.getStream(), equalTo(stream));
+        MatcherAssert.assertThat(spartan.getLinks().get(0).getHref(), equalTo("/api/Spartans/" + id));
+    }
 }
