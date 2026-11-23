@@ -6,7 +6,10 @@ import com.sparta.academy.models.SpartansItem;
 import io.cucumber.java.en.And;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import io.cucumber.java.en.Then;
 import org.hamcrest.MatcherAssert;
+
+import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
@@ -39,8 +42,8 @@ public class SpartansSteps {
     @And("I create a spartan with valid details")
     public void iCreateASpartanWithValidDetails() {
         newSpartanRequest = new SpartansItem(
-                "Jane",
-                "Smith",
+                "Janette",   // names must be 6-50 chars (Swagger: minLength 6, maxLength 50)
+                "Smithson",
                 "Oxford University",
                 "Computer Science",
                 2, // Course ID 2 = TECH 301 (Java Dev)
@@ -56,8 +59,8 @@ public class SpartansSteps {
     }
 
     @And("I create a spartan with firstName {string}, lastName {string}, university {string}, degree {string}, courseId {int}, and graduated {string}")
-    public void iCreateASpartanWithInvalidDetails(String firstName, String lastName, String university, String degree, int courseId, String graduated) {
-        SpartansItem invalidSpartan = new SpartansItem(
+    public void iCreateASpartanWith(String firstName, String lastName, String university, String degree, int courseId, String graduated) {
+        newSpartanRequest = new SpartansItem(
                 firstName,
                 lastName,
                 university,
@@ -67,7 +70,7 @@ public class SpartansSteps {
         );
 
         Response response = spartanRequest()
-                .body(invalidSpartan)
+                .body(newSpartanRequest)
                 .when()
                 .post();
 
@@ -98,5 +101,14 @@ public class SpartansSteps {
         MatcherAssert.assertThat(createdSpartan.isGraduated(), is(newSpartanRequest.isGraduated()));
         MatcherAssert.assertThat(createdSpartan.getCourse(), equalTo("TECH 301"));
         MatcherAssert.assertThat(createdSpartan.getStream(), equalTo("Java Dev"));
+    }
+
+    @Then("the response should have a validation error for {string}")
+    public void theResponseShouldHaveAValidationErrorFor(String field) {
+        List<String> messages = context.getResponse().jsonPath().getList("errors." + field);
+
+        MatcherAssert.assertThat("expected a validation error for " + field
+                        + " but errors were: " + context.getResponse().jsonPath().getMap("errors"),
+                messages, allOf(notNullValue(), not(empty())));
     }
 }

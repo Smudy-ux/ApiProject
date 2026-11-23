@@ -26,16 +26,35 @@ Feature: Spartans
     And I create a spartan with valid details
     Then the response status should be 401
 
+  @Happy
+  Scenario Outline: Create a spartan with valid boundary or optional values
+    When I have a valid token
+    And I create a spartan with firstName "<firstName>", lastName "<lastName>", university "<university>", degree "<degree>", courseId <courseId>, and graduated "<graduated>"
+    Then the response status should be 200
+    And the response should contain the created spartan details
+
+    Examples:
+      | firstName                                          | lastName                                           | university        | degree           | courseId | graduated |
+      | Janett                                             | Smithson                                           | Oxford University | Computer Science | 2        | true      |
+      | Janette                                            | Smiths                                             | Oxford University | Computer Science | 2        | true      |
+      | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghij | Smithson                                           | Oxford University | Computer Science | 2        | true      |
+      | Janette                                            | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghij | Oxford University | Computer Science | 2        | true      |
+      | Janette                                            | Smithson                                           |                   | Computer Science | 2        | true      |
+      | Janette                                            | Smithson                                           | Oxford University |                  | 2        | false     |
+
   @Sad
   Scenario Outline: Create a spartan with invalid data
     When I have a valid token
     And I create a spartan with firstName "<firstName>", lastName "<lastName>", university "<university>", degree "<degree>", courseId <courseId>, and graduated "<graduated>"
     Then the response status should be 400
+    And the response should have a validation error for "<errorField>"
 
     Examples:
-      | firstName | lastName | university        | degree           | courseId | graduated |
-      |           | Smith    | Oxford University | Computer Science | 2        | true      |
-      | Jane      |          | Oxford University | Computer Science | 2        | true      |
-      | Jane      | Smith    |                   | Computer Science | 2        | true      |
-      | Jane      | Smith    | Oxford University |                  | 2        | true      |
-      | Jane      | Smith    | Oxford University | Computer Science | 999      | true      |
+      | firstName                                           | lastName                                            | university        | degree           | courseId | graduated | errorField |
+      |                                                     | Smithson                                            | Oxford University | Computer Science | 2        | true      | FirstName  |
+      | Janette                                             |                                                     | Oxford University | Computer Science | 2        | true      | LastName   |
+      | Janet                                               | Smithson                                            | Oxford University | Computer Science | 2        | true      | FirstName  |
+      | Janette                                             | Smith                                               | Oxford University | Computer Science | 2        | true      | LastName   |
+      | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk | Smithson                                            | Oxford University | Computer Science | 2        | true      | FirstName  |
+      | Janette                                             | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk | Oxford University | Computer Science | 2        | true      | LastName   |
+      | Janette                                             | Smithson                                            | Oxford University | Computer Science | 999      | true      | CourseId   |
