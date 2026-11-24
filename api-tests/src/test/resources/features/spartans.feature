@@ -126,3 +126,50 @@ Feature: Spartans
       | abc | 400    |
       | 1.5 | 400    |
       | !@# | 400    |
+
+  @Happy
+  Scenario: Update a spartan
+    When I have a valid token
+    And a spartan exists that I can update
+    And I update that spartan with firstName "Updated"
+    Then the response status should be 204
+    And that spartan should have firstName "Updated"
+
+  @Sad
+  Scenario: Update a spartan with an invalid token
+    When I have a valid token
+    And a spartan exists that I can update
+    And I don't have a valid token
+    And I update that spartan with firstName "Updated"
+    Then the response status should be 401
+    And that spartan should have firstName "Testing"
+
+  @Sad
+  Scenario: Update a spartan when the body id does not match the url id
+    When I have a valid token
+    And a spartan exists that I can update
+    And I update that spartan using id 999 in the body
+    Then the response status should be 400
+    And the response should not have a validation error for "Course"
+    And that spartan should have firstName "Testing"
+
+  @Sad
+  Scenario: Update a spartan that does not exist
+    When I have a valid token
+    And I update spartan 999 with firstName "Updated"
+    Then the response status should be 404
+
+  @Sad
+  Scenario Outline: Update a spartan with an invalid firstName
+    When I have a valid token
+    And a spartan exists that I can update
+    And I update that spartan with firstName "<firstName>"
+    Then the response status should be 400
+    And the response should have a validation error for "FirstName"
+    And that spartan should have firstName "Testing"
+
+    Examples:
+      | firstName                                           |
+      |                                                     |
+      | Short                                               |
+      | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk |

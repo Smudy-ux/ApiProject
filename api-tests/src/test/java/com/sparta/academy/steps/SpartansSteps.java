@@ -20,6 +20,7 @@ public class SpartansSteps {
     private final TestContext context;
     private SpartansItem newSpartanRequest;
     private Integer createdSpartanId;
+    private String createdLastName;
 
     public SpartansSteps(TestContext context) {
         this.context = context;
@@ -140,9 +141,10 @@ public class SpartansSteps {
     // Setup for DELETE tests.
     @And("a spartan exists that I can delete")
     public void aSpartanExistsThatICanDelete() {
-        String lastName = "Delete" + System.currentTimeMillis();
+        String lastName = "Tester" + System.currentTimeMillis();
+        createdLastName = lastName;
         Map<String, Object> body = Map.of(
-                "firstName", "Deletable",
+                "firstName", "Testing",
                 "lastName", lastName,
                 "university", "Oxford University",
                 "degree", "Computer Science",
@@ -208,5 +210,62 @@ public class SpartansSteps {
                 .statusCode(200)
                 .extract()
                 .as(SpartansItem[].class);
+    }
+
+    @And("a spartan exists that I can update")
+    public void aSpartanExistsThatICanUpdate() {
+        aSpartanExistsThatICanDelete();
+    }
+
+    @And("I update that spartan with firstName {string}")
+    public void iUpdateThatSpartanWithFirstName(String firstName) {
+        putSpartan(String.valueOf(createdSpartanId), createdSpartanId, firstName, createdLastName);
+    }
+
+    @And("I update that spartan using id {int} in the body")
+    public void iUpdateThatSpartanUsingIdInTheBody(int bodyId) {
+        putSpartan(String.valueOf(createdSpartanId), bodyId, "Updated", createdLastName);
+    }
+
+    @And("I update spartan {int} with firstName {string}")
+    public void iUpdateSpartanWithFirstName(int id, String firstName) {
+        putSpartan(String.valueOf(id), id, firstName, "Smithson");
+    }
+
+    // Body follows the Swagger "Spartan" schema: id must match the URL id, course linked by courseId.
+    private void putSpartan(String pathId, int bodyId, String firstName, String lastName) {
+        Map<String, Object> body = Map.of(
+                "id", bodyId,
+                "firstName", firstName,
+                "lastName", lastName,
+                "university", "Cambridge University",
+                "degree", "Mathematics",
+                "courseId", 2,
+                "graduated", true);
+
+        Response response = spartanRequest()
+                .body(body)
+                .pathParam("id", pathId)
+                .when()
+                .put("/{id}");
+
+        context.setResponse(response);
+    }
+
+    @Then("that spartan should have firstName {string}")
+    public void thatSpartanShouldHaveFirstName(String firstName) {
+        SpartansItem spartan = Arrays.stream(allSpartans())
+                .filter(sp -> createdSpartanId.equals(sp.getId()))
+                .findFirst()
+                .orElseThrow();
+
+        MatcherAssert.assertThat(spartan.getFirstName(), equalTo(firstName));
+    }
+
+    @And("the response should not have a validation error for {string}")
+    public void theResponseShouldNotHaveAValidationErrorFor(String field) {
+        MatcherAssert.assertThat("400 should not be caused by " + field + ", errors were: "
+                        + context.getResponse().jsonPath().getMap("errors"),
+                context.getResponse().jsonPath().getList("errors." + field), nullValue());
     }
 }
