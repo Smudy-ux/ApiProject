@@ -9,5 +9,8 @@
         <module name="api-tests" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="sparta-academy-api-project" target="1.5" />
+    </bytecodeTargetLevel>
   </component>
 </project>
