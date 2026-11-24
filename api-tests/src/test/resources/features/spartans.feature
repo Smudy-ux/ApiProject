@@ -86,3 +86,43 @@ Feature: Spartans
       | abc | 400    |
       | 1.5 | 400    |
       | !@# | 400    |
+
+  @Happy
+  Scenario: Delete a spartan
+    When I have a valid token
+    And a spartan exists that I can delete
+    And I delete that spartan
+    Then the response status should be 204
+    And that spartan should no longer exist
+
+  @Sad
+  Scenario: Delete a spartan that was already deleted
+    When I have a valid token
+    And a spartan exists that I can delete
+    And I delete that spartan
+    And I delete that spartan
+    Then the response status should be 404
+
+  @Sad
+  Scenario: Delete a spartan with an invalid token
+    When I have a valid token
+    And a spartan exists that I can delete
+    And I don't have a valid token
+    And I delete that spartan
+    Then the response status should be 401
+    And that spartan should still exist
+
+  @Sad
+  Scenario Outline: Delete a spartan with an invalid id
+    When I have a valid token
+    And I delete spartan "<id>"
+    Then the response status should be <status>
+
+    Examples:
+      | id  | status |
+      | 0   | 404    |
+      | -1  | 404    |
+      | 999 | 404    |
+      | abc | 400    |
+      | 1.5 | 400    |
+      | !@# | 400    |
