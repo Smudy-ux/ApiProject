@@ -9,7 +9,9 @@ import io.restassured.specification.RequestSpecification;
 import io.cucumber.java.en.Then;
 import org.hamcrest.MatcherAssert;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
@@ -17,6 +19,7 @@ import static org.hamcrest.Matchers.*;
 public class SpartansSteps {
     private final TestContext context;
     private SpartansItem newSpartanRequest;
+    private Integer createdSpartanId;
 
     public SpartansSteps(TestContext context) {
         this.context = context;
@@ -132,5 +135,78 @@ public class SpartansSteps {
         MatcherAssert.assertThat(spartan.getCourse(), equalTo(course));
         MatcherAssert.assertThat(spartan.getStream(), equalTo(stream));
         MatcherAssert.assertThat(spartan.getLinks().get(0).getHref(), equalTo("/api/Spartans/" + id));
+    }
+
+    // Setup for DELETE tests.
+    @And("a spartan exists that I can delete")
+    public void aSpartanExistsThatICanDelete() {
+        String lastName = "Delete" + System.currentTimeMillis();
+        Map<String, Object> body = Map.of(
+                "firstName", "Deletable",
+                "lastName", lastName,
+                "university", "Oxford University",
+                "degree", "Computer Science",
+                "graduated", false,
+                "course", Map.of(
+                        "name", "TECH 301",
+                        "stream", Map.of("name", "Java Dev"),
+                        "trainer", "Catherine French",
+                        "startDate", "2023-04-01T00:00:00",
+                        "endDate", "2023-06-01T00:00:00"));
+
+        spartanRequest().body(body).when().post();
+
+        createdSpartanId = Arrays.stream(allSpartans())
+                .filter(sp -> lastName.equals(sp.getLastName()))
+                .map(SpartansItem::getId)
+                .findFirst()
+                .orElse(null);
+
+        MatcherAssert.assertThat("setup: spartan to delete should have been created", createdSpartanId, notNullValue());
+    }
+
+    @And("I delete that spartan")
+    public void iDeleteThatSpartan() {
+        iDeleteSpartan(String.valueOf(createdSpartanId));
+    }
+
+    @And("I delete spartan {string}")
+    public void iDeleteSpartan(String id) {
+        Response response = spartanRequest()
+                .pathParam("id", id)
+                .when()
+                .delete("/{id}");
+
+        context.setResponse(response);
+    }
+
+    @Then("that spartan should no longer exist")
+    public void thatSpartanShouldNoLongerExist() {
+        MatcherAssert.assertThat(spartanIds(), not(hasItem(createdSpartanId)));
+    }
+
+    @Then("that spartan should still exist")
+    public void thatSpartanShouldStillExist() {
+        MatcherAssert.assertThat(spartanIds(), hasItem(createdSpartanId));
+    }
+
+    private List<Integer> spartanIds() {
+        return Arrays.stream(allSpartans()).map(SpartansItem::getId).toList();
+    }
+
+    private SpartansItem[] allSpartans() {
+        String token = given().spec(ApiSpec.base())
+                .body(Map.of("username", "sparta", "password", "global"))
+                .post("/auth/login")
+                .jsonPath().getString("token");
+
+        return given().spec(ApiSpec.spartans())
+                .header("Authorization", "Bearer " + token)
+                .when()
+                .get()
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(SpartansItem[].class);
     }
 }
