@@ -1,5 +1,5 @@
 target/
-.idea/workspace.xml
+.idea/
 bin/
 obj/
 *.user
