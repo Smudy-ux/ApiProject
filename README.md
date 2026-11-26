@@ -10,6 +10,8 @@ The tests run against the API in a local Docker container, and the same steps ru
 | **Coverage** | `POST /Auth/login`, `GET /api/Courses`, `GET /api/Courses/{id}`, and `GET`, `POST`, `PUT` and `DELETE` on `/api/Spartans` |
 | **Defects found** | 10, logged as [GitHub Issues](https://github.com/Smudy-ux/ApiProject/issues)|
 
+> **Note:** `SpartaAcademyApp/` is the provided system under test, included only so it can be built and run in Docker (locally and in CI). It is not part of the test framework and is not modified. The framework treats the API as a black box: it calls it over HTTP and checks the responses against the Swagger documentation. That is why the framework has its own Java models in `api-tests/…/models/` instead of reusing the API's C# models.
+
 ---
 
 ## Contents
