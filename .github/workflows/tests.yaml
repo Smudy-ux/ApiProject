@@ -57,7 +57,7 @@ jobs:
           cache: maven
 
       - name: Build the Docker image
-        run: docker build -t spartaacademyapi SpartaAcademyApp/SpartaAcademyAPI
+        run: docker build -t spartaacademyapi api-tests/src/SpartaAcademyApp/SpartaAcademyAPI
 
       - name: Run the container
         run: docker run -d --name sparta-api -p 8080:8080 spartaacademyapi
