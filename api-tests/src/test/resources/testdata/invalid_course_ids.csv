@@ -1,0 +1,8 @@
+case,id,status
+zero,0,404
+negative,-1,404
+just above last course,6,404
+does not exist,999,404
+letters,abc,400
+decimal,1.5,400
+symbols,!@#,400

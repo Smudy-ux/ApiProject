@@ -1,0 +1,9 @@
+case,username,password
+wrong password,sparta,wrong
+wrong username,wrong,global
+both wrong,wrong,wrong
+empty password,sparta,
+both empty,,
+username wrong case,Sparta,global
+password wrong case,sparta,Global
+username and password swapped,global,sparta

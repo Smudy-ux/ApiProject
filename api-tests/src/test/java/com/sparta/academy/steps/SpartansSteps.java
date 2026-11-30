@@ -46,11 +46,11 @@ public class SpartansSteps {
     @And("I create a spartan with valid details")
     public void iCreateASpartanWithValidDetails() {
         newSpartanRequest = new SpartansItem(
-                "Janette",   // names must be 6-50 chars (Swagger: minLength 6, maxLength 50)
+                "Janette",
                 "Smithson",
                 "Oxford University",
                 "Computer Science",
-                2, // Course ID 2 = TECH 301 (Java Dev)
+                2,
                 true
         );
 
@@ -79,6 +79,28 @@ public class SpartansSteps {
                 .post();
 
         context.setResponse(response);
+    }
+
+    @And("I create a spartan with the test case details")
+    public void iCreateASpartanWithTheTestCaseDetails() {
+        Map<String, String> data = context.getTestData();
+        iCreateASpartanWith(data.get("firstName"), data.get("lastName"), data.get("university"),
+                data.get("degree"), Integer.parseInt(data.get("courseId")), data.get("graduated"));
+    }
+
+    @Then("the response should have a validation error for the test case field")
+    public void theResponseShouldHaveAValidationErrorForTheTestCaseField() {
+        theResponseShouldHaveAValidationErrorFor(context.getTestData().get("errorField"));
+    }
+
+    @And("I request the test case spartan")
+    public void iRequestTheTestCaseSpartan() {
+        iRequestSpartan(context.getTestData().get("id"));
+    }
+
+    @And("I delete the test case spartan")
+    public void iDeleteTheTestCaseSpartan() {
+        iDeleteSpartan(context.getTestData().get("id"));
     }
 
     @And("the response should contain all spartans")
@@ -232,7 +254,6 @@ public class SpartansSteps {
         putSpartan(String.valueOf(id), id, firstName, "Smithson");
     }
 
-    // Body follows the Swagger "Spartan" schema: id must match the URL id, course linked by courseId.
     private void putSpartan(String pathId, int bodyId, String firstName, String lastName) {
         Map<String, Object> body = Map.of(
                 "id", bodyId,

@@ -10,6 +10,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
@@ -59,5 +61,23 @@ class CommonStepsTest {
         steps.iDontHaveAValidToken();
 
         verify(context).setAuthHeader("Bearer invalid-token");
+    }
+
+    @Test
+    @DisplayName("\"I use test case\" loads that CSV row into the context")
+    void testCaseIsLoaded() {
+        steps.iUseTestCaseFrom("letters", "invalid_course_ids.csv");
+
+        verify(context).setTestData(Map.of("case", "letters", "id", "abc", "status", "400"));
+    }
+
+    @Test
+    @DisplayName("test case status check uses the status from the CSV row")
+    void testCaseStatus() {
+        when(context.getTestData()).thenReturn(Map.of("status", "404"));
+        when(context.getResponse()).thenReturn(response);
+        when(response.statusCode()).thenReturn(404);
+
+        assertThatCode(steps::theResponseStatusShouldBeTheTestCaseStatus).doesNotThrowAnyException();
     }
 }

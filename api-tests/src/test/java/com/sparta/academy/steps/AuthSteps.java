@@ -29,6 +29,11 @@ public class AuthSteps {
         context.setResponse(response);
     }
 
+    @When("I log in with the test case credentials")
+    public void iLogInWithTheTestCaseCredentials() {
+        iLogInWithUsernameAndPassword(context.getTestData().get("username"), context.getTestData().get("password"));
+    }
+
     @And("the response should contain a token")
     public void theResponseShouldContainAToken() {
         TokenResponse body = context.getResponse().as(TokenResponse.class);

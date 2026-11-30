@@ -5,6 +5,8 @@ import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
@@ -18,6 +20,7 @@ class TestContextTest {
 
         assertThat(context.getResponse()).isNull();
         assertThat(context.getAuthHeader()).isNull();
+        assertThat(context.getTestData()).isNull();
     }
 
     @Test
@@ -55,5 +58,15 @@ class TestContextTest {
 
         assertThat(context.getResponse()).isSameAs(second);
         assertThat(context.getAuthHeader()).isEqualTo("Bearer two");
+    }
+
+    @Test
+    @DisplayName("returns the test data that was stored")
+    void storesTestData() {
+        TestContext context = new TestContext();
+
+        context.setTestData(Map.of("id", "abc"));
+
+        assertThat(context.getTestData()).containsEntry("id", "abc");
     }
 }
