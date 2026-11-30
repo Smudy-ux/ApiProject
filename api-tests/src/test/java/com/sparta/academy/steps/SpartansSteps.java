@@ -10,6 +10,7 @@ import io.cucumber.java.en.Then;
 import org.hamcrest.MatcherAssert;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -181,20 +182,39 @@ public class SpartansSteps {
         MatcherAssert.assertThat("spartan " + createdLastName + " should be in the list", createdSpartanId, notNullValue());
     }
 
+    @And("I create a spartan linked to existing course id {int}")
+    public void iCreateASpartanLinkedToExistingCourseId(int courseId) {
+        context.setResponse(postSpartanWithCourseObject(courseId));
+    }
+
+    @Then("that spartan should not be saved")
+    public void thatSpartanShouldNotBeSaved() {
+        MatcherAssert.assertThat("spartan " + createdLastName + " should not be in the list",
+                findSpartanIdByLastName(createdLastName), nullValue());
+    }
+
     private Response postSpartanWithCourseObject() {
+        return postSpartanWithCourseObject(null);
+    }
+
+    private Response postSpartanWithCourseObject(Integer courseId) {
         createdLastName = "Tester" + System.currentTimeMillis();
+        Map<String, Object> course = new HashMap<>(Map.of(
+                "name", "TECH 301",
+                "stream", Map.of("name", "Java Dev"),
+                "trainer", "Catherine French",
+                "startDate", "2023-04-01T00:00:00",
+                "endDate", "2023-06-01T00:00:00"));
+        if (courseId != null) {
+            course.put("id", courseId);
+        }
         Map<String, Object> body = Map.of(
                 "firstName", "Testing",
                 "lastName", createdLastName,
                 "university", "Oxford University",
                 "degree", "Computer Science",
                 "graduated", false,
-                "course", Map.of(
-                        "name", "TECH 301",
-                        "stream", Map.of("name", "Java Dev"),
-                        "trainer", "Catherine French",
-                        "startDate", "2023-04-01T00:00:00",
-                        "endDate", "2023-06-01T00:00:00"));
+                "course", course);
 
         lastSpartanBody = body;
         return spartanRequest().body(body).when().post();

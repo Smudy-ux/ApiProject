@@ -4,6 +4,8 @@ import com.sparta.academy.client.ApiSpec;
 import com.sparta.academy.context.TestContext;
 import com.sparta.academy.models.CourseItem;
 import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 import org.hamcrest.MatcherAssert;
@@ -14,6 +16,7 @@ import static org.hamcrest.Matchers.*;
 public class CoursesSteps {
     private final TestContext context;
     private int requestedCourseId;
+    private int courseCountBefore;
 
     public CoursesSteps(TestContext context) {
         this.context = context;
@@ -56,6 +59,27 @@ public class CoursesSteps {
     @When("I request the test case course")
     public void iRequestTheTestCaseCourse() {
         iRequestCourseWithInvalidId(context.getTestData().get("id"));
+    }
+
+    @Given("I note how many courses there are")
+    public void iNoteHowManyCoursesThereAre() {
+        courseCountBefore = countCourses();
+    }
+
+    @Then("the number of courses should not have changed")
+    public void theNumberOfCoursesShouldNotHaveChanged() {
+        MatcherAssert.assertThat("number of courses", countCourses(), is(courseCountBefore));
+    }
+
+    private int countCourses() {
+        return given().spec(ApiSpec.courses())
+                .when()
+                .get()
+                .then()
+                .statusCode(200)
+                .extract()
+                .as(CourseItem[].class)
+                .length;
     }
 
     @And("the response should contain all courses")
