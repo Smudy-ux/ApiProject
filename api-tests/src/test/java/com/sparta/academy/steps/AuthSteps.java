@@ -4,7 +4,7 @@ import com.sparta.academy.client.ApiSpec;
 import com.sparta.academy.context.TestContext;
 import com.sparta.academy.models.LoginRequest;
 import com.sparta.academy.models.TokenResponse;
-import io.cucumber.java.en.And;
+import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 
@@ -34,7 +34,7 @@ public class AuthSteps {
         iLogInWithUsernameAndPassword(context.getTestData().get("username"), context.getTestData().get("password"));
     }
 
-    @And("the response should contain a token")
+    @Then("the response should contain a token")
     public void theResponseShouldContainAToken() {
         TokenResponse body = context.getResponse().as(TokenResponse.class);
         assertThat(body.getToken()).isNotBlank();

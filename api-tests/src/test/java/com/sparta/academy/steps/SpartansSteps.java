@@ -3,11 +3,11 @@ package com.sparta.academy.steps;
 import com.sparta.academy.client.ApiSpec;
 import com.sparta.academy.context.TestContext;
 import com.sparta.academy.models.SpartansItem;
-import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
-import io.cucumber.java.en.Then;
-import org.hamcrest.MatcherAssert;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class SpartansSteps {
     private final TestContext context;
@@ -36,7 +36,7 @@ public class SpartansSteps {
         return request;
     }
 
-    @And("I request all spartans")
+    @When("I request all spartans")
     public void iRequestAllSpartans() {
         Response response = spartanRequest()
                 .when()
@@ -45,27 +45,12 @@ public class SpartansSteps {
         context.setResponse(response);
     }
 
-    @And("I create a spartan with valid details")
+    @When("I create a spartan with valid details")
     public void iCreateASpartanWithValidDetails() {
-        newSpartanRequest = new SpartansItem(
-                "Janette",
-                "Smithson",
-                "Oxford University",
-                "Computer Science",
-                2,
-                true
-        );
-
-        Response response = spartanRequest()
-                .body(newSpartanRequest)
-                .when()
-                .post();
-
-        context.setResponse(response);
+        createSpartan("Janette", "Smithson", "Oxford University", "Computer Science", 2, "true");
     }
 
-    @And("I create a spartan with firstName {string}, lastName {string}, university {string}, degree {string}, courseId {int}, and graduated {string}")
-    public void iCreateASpartanWith(String firstName, String lastName, String university, String degree, int courseId, String graduated) {
+    private void createSpartan(String firstName, String lastName, String university, String degree, int courseId, String graduated) {
         newSpartanRequest = new SpartansItem(
                 firstName,
                 lastName,
@@ -83,10 +68,10 @@ public class SpartansSteps {
         context.setResponse(response);
     }
 
-    @And("I create a spartan with the test case details")
+    @When("I create a spartan with the test case details")
     public void iCreateASpartanWithTheTestCaseDetails() {
         Map<String, String> data = context.getTestData();
-        iCreateASpartanWith(data.get("firstName"), data.get("lastName"), data.get("university"),
+        createSpartan(data.get("firstName"), data.get("lastName"), data.get("university"),
                 data.get("degree"), Integer.parseInt(data.get("courseId")), data.get("graduated"));
     }
 
@@ -95,52 +80,54 @@ public class SpartansSteps {
         theResponseShouldHaveAValidationErrorFor(context.getTestData().get("errorField"));
     }
 
-    @And("I request the test case spartan")
+    @When("I request the test case spartan")
     public void iRequestTheTestCaseSpartan() {
         iRequestSpartan(context.getTestData().get("id"));
     }
 
-    @And("I delete the test case spartan")
+    @When("I delete the test case spartan")
     public void iDeleteTheTestCaseSpartan() {
-        iDeleteSpartan(context.getTestData().get("id"));
+        deleteSpartan(context.getTestData().get("id"));
     }
 
-    @And("the response should contain all spartans")
+    @Then("the response should contain all spartans")
     public void theResponseShouldContainAllSpartans() {
         SpartansItem[] spartans = context.getResponse().as(SpartansItem[].class);
 
-        MatcherAssert.assertThat(spartans.length, greaterThan(0));
-        MatcherAssert.assertThat(spartans[0].getId(), notNullValue());
-        MatcherAssert.assertThat(spartans[0].getFirstName(), not(emptyOrNullString()));
-        MatcherAssert.assertThat(spartans[0].getLastName(), not(emptyOrNullString()));
-        MatcherAssert.assertThat(spartans[0].getStream(), not(emptyOrNullString()));
-        MatcherAssert.assertThat(spartans[0].getCourse(), not(emptyOrNullString()));
+        assertThat(spartans.length).isGreaterThan(0);
+        assertThat(spartans[0].getId()).isNotNull();
+        assertThat(spartans[0].getFirstName()).isNotEmpty();
+        assertThat(spartans[0].getLastName()).isNotEmpty();
+        assertThat(spartans[0].getStream()).isNotEmpty();
+        assertThat(spartans[0].getCourse()).isNotEmpty();
     }
 
-    @And("the response should contain the created spartan details")
+    @Then("the response should contain the created spartan details")
     public void theResponseShouldContainTheCreatedSpartanDetails() {
         SpartansItem createdSpartan = context.getResponse().as(SpartansItem.class);
 
-        MatcherAssert.assertThat(createdSpartan.getId(), notNullValue());
-        MatcherAssert.assertThat(createdSpartan.getFirstName(), equalTo(newSpartanRequest.getFirstName()));
-        MatcherAssert.assertThat(createdSpartan.getLastName(), equalTo(newSpartanRequest.getLastName()));
-        MatcherAssert.assertThat(createdSpartan.getUniversity(), equalTo(newSpartanRequest.getUniversity()));
-        MatcherAssert.assertThat(createdSpartan.getDegree(), equalTo(newSpartanRequest.getDegree()));
-        MatcherAssert.assertThat(createdSpartan.isGraduated(), is(newSpartanRequest.isGraduated()));
-        MatcherAssert.assertThat(createdSpartan.getCourse(), equalTo("TECH 301"));
-        MatcherAssert.assertThat(createdSpartan.getStream(), equalTo("Java Dev"));
+        assertThat(createdSpartan.getId()).isNotNull();
+        assertThat(createdSpartan.getFirstName()).isEqualTo(newSpartanRequest.getFirstName());
+        assertThat(createdSpartan.getLastName()).isEqualTo(newSpartanRequest.getLastName());
+        assertThat(createdSpartan.getUniversity()).isEqualTo(newSpartanRequest.getUniversity());
+        assertThat(createdSpartan.getDegree()).isEqualTo(newSpartanRequest.getDegree());
+        assertThat(createdSpartan.isGraduated()).isEqualTo(newSpartanRequest.isGraduated());
+        assertThat(createdSpartan.getCourse()).isEqualTo("TECH 301");
+        assertThat(createdSpartan.getStream()).isEqualTo("Java Dev");
     }
 
     @Then("the response should have a validation error for {string}")
     public void theResponseShouldHaveAValidationErrorFor(String field) {
         List<String> messages = context.getResponse().jsonPath().getList("errors." + field);
 
-        MatcherAssert.assertThat("expected a validation error for " + field
-                        + " but errors were: " + context.getResponse().jsonPath().getMap("errors"),
-                messages, allOf(notNullValue(), not(empty())));
+        assertThat(messages)
+                .as("expected a validation error for " + field
+                        + " but errors were: " + context.getResponse().jsonPath().getMap("errors"))
+                .isNotNull()
+                .isNotEmpty();
     }
 
-    @And("I request spartan {string}")
+    @When("I request spartan {string}")
     public void iRequestSpartan(String id) {
         Response response = spartanRequest()
                 .pathParam("id", id)
@@ -154,24 +141,23 @@ public class SpartansSteps {
     public void theResponseShouldContainSpartan(int id, String firstName, String lastName, String course, String stream) {
         SpartansItem spartan = context.getResponse().as(SpartansItem.class);
 
-        MatcherAssert.assertThat(spartan.getId(), equalTo(id));
-        MatcherAssert.assertThat(spartan.getFirstName(), equalTo(firstName));
-        MatcherAssert.assertThat(spartan.getLastName(), equalTo(lastName));
-        MatcherAssert.assertThat(spartan.getCourse(), equalTo(course));
-        MatcherAssert.assertThat(spartan.getStream(), equalTo(stream));
-        MatcherAssert.assertThat(spartan.getLinks().get(0).getHref(), equalTo("/api/Spartans/" + id));
+        assertThat(spartan.getId()).isEqualTo(id);
+        assertThat(spartan.getFirstName()).isEqualTo(firstName);
+        assertThat(spartan.getLastName()).isEqualTo(lastName);
+        assertThat(spartan.getCourse()).isEqualTo(course);
+        assertThat(spartan.getStream()).isEqualTo(stream);
+        assertThat(spartan.getLinks().get(0).getHref()).isEqualTo("/api/Spartans/" + id);
     }
 
-    // Setup for DELETE tests.
-    @And("a spartan exists that I can delete")
+    @Given("a spartan exists that I can delete")
     public void aSpartanExistsThatICanDelete() {
         postSpartanWithCourseObject();
         createdSpartanId = findSpartanIdByLastName(createdLastName);
 
-        MatcherAssert.assertThat("setup: spartan to delete should have been created", createdSpartanId, notNullValue());
+        assertThat(createdSpartanId).as("setup: spartan to delete should have been created").isNotNull();
     }
 
-    @And("I create a spartan with a full course object")
+    @When("I create a spartan with a full course object")
     public void iCreateASpartanWithAFullCourseObject() {
         context.setResponse(postSpartanWithCourseObject());
     }
@@ -179,18 +165,19 @@ public class SpartansSteps {
     @Then("that spartan should be saved")
     public void thatSpartanShouldBeSaved() {
         createdSpartanId = findSpartanIdByLastName(createdLastName);
-        MatcherAssert.assertThat("spartan " + createdLastName + " should be in the list", createdSpartanId, notNullValue());
+        assertThat(createdSpartanId).as("spartan " + createdLastName + " should be in the list").isNotNull();
     }
 
-    @And("I create a spartan linked to existing course id {int}")
+    @When("I create a spartan linked to existing course id {int}")
     public void iCreateASpartanLinkedToExistingCourseId(int courseId) {
         context.setResponse(postSpartanWithCourseObject(courseId));
     }
 
     @Then("that spartan should not be saved")
     public void thatSpartanShouldNotBeSaved() {
-        MatcherAssert.assertThat("spartan " + createdLastName + " should not be in the list",
-                findSpartanIdByLastName(createdLastName), nullValue());
+        assertThat(findSpartanIdByLastName(createdLastName))
+                .as("spartan " + createdLastName + " should not be in the list")
+                .isNull();
     }
 
     private Response postSpartanWithCourseObject() {
@@ -221,7 +208,7 @@ public class SpartansSteps {
     }
 
     // DEF-008: sending the exact same spartan again should be rejected, not saved twice.
-    @And("I create the same spartan again")
+    @When("I create the same spartan again")
     public void iCreateTheSameSpartanAgain() {
         context.setResponse(spartanRequest().body(lastSpartanBody).when().post());
     }
@@ -231,7 +218,7 @@ public class SpartansSteps {
         long count = Arrays.stream(allSpartans())
                 .filter(sp -> createdLastName.equals(sp.getLastName()))
                 .count();
-        MatcherAssert.assertThat("spartans with last name " + createdLastName, count, is(1L));
+        assertThat(count).as("spartans with last name " + createdLastName).isEqualTo(1L);
     }
 
     private Integer findSpartanIdByLastName(String lastName) {
@@ -242,13 +229,12 @@ public class SpartansSteps {
                 .orElse(null);
     }
 
-    @And("I delete that spartan")
+    @When("I delete that spartan")
     public void iDeleteThatSpartan() {
-        iDeleteSpartan(String.valueOf(createdSpartanId));
+        deleteSpartan(String.valueOf(createdSpartanId));
     }
 
-    @And("I delete spartan {string}")
-    public void iDeleteSpartan(String id) {
+    private void deleteSpartan(String id) {
         Response response = spartanRequest()
                 .pathParam("id", id)
                 .when()
@@ -259,12 +245,12 @@ public class SpartansSteps {
 
     @Then("that spartan should no longer exist")
     public void thatSpartanShouldNoLongerExist() {
-        MatcherAssert.assertThat(spartanIds(), not(hasItem(createdSpartanId)));
+        assertThat(spartanIds()).doesNotContain(createdSpartanId);
     }
 
     @Then("that spartan should still exist")
     public void thatSpartanShouldStillExist() {
-        MatcherAssert.assertThat(spartanIds(), hasItem(createdSpartanId));
+        assertThat(spartanIds()).contains(createdSpartanId);
     }
 
     private List<Integer> spartanIds() {
@@ -272,13 +258,8 @@ public class SpartansSteps {
     }
 
     private SpartansItem[] allSpartans() {
-        String token = given().spec(ApiSpec.base())
-                .body(Map.of("username", "sparta", "password", "global"))
-                .post("/auth/login")
-                .jsonPath().getString("token");
-
         return given().spec(ApiSpec.spartans())
-                .header("Authorization", "Bearer " + token)
+                .header("Authorization", "Bearer " + CommonSteps.validToken())
                 .when()
                 .get()
                 .then()
@@ -287,27 +268,27 @@ public class SpartansSteps {
                 .as(SpartansItem[].class);
     }
 
-    @And("a spartan exists that I can update")
+    @Given("a spartan exists that I can update")
     public void aSpartanExistsThatICanUpdate() {
         aSpartanExistsThatICanDelete();
     }
 
-    @And("I update that spartan with firstName {string}")
+    @When("I update that spartan with firstName {string}")
     public void iUpdateThatSpartanWithFirstName(String firstName) {
         putSpartan(String.valueOf(createdSpartanId), createdSpartanId, firstName, createdLastName);
     }
 
-    @And("I update that spartan with the test case firstName")
+    @When("I update that spartan with the test case firstName")
     public void iUpdateThatSpartanWithTheTestCaseFirstName() {
         iUpdateThatSpartanWithFirstName(context.getTestData().get("firstName"));
     }
 
-    @And("I update that spartan using id {int} in the body")
+    @When("I update that spartan using id {int} in the body")
     public void iUpdateThatSpartanUsingIdInTheBody(int bodyId) {
         putSpartan(String.valueOf(createdSpartanId), bodyId, "Updated", createdLastName);
     }
 
-    @And("I update spartan {int} with firstName {string}")
+    @When("I update spartan {int} with firstName {string}")
     public void iUpdateSpartanWithFirstName(int id, String firstName) {
         putSpartan(String.valueOf(id), id, firstName, "Smithson");
     }
@@ -338,13 +319,14 @@ public class SpartansSteps {
                 .findFirst()
                 .orElseThrow();
 
-        MatcherAssert.assertThat(spartan.getFirstName(), equalTo(firstName));
+        assertThat(spartan.getFirstName()).isEqualTo(firstName);
     }
 
-    @And("the response should not have a validation error for {string}")
+    @Then("the response should not have a validation error for {string}")
     public void theResponseShouldNotHaveAValidationErrorFor(String field) {
-        MatcherAssert.assertThat("400 should not be caused by " + field + ", errors were: "
-                        + context.getResponse().jsonPath().getMap("errors"),
-                context.getResponse().jsonPath().getList("errors." + field), nullValue());
+        assertThat(context.getResponse().jsonPath().getList("errors." + field))
+                .as("400 should not be caused by " + field + ", errors were: "
+                        + context.getResponse().jsonPath().getMap("errors"))
+                .isNull();
     }
 }

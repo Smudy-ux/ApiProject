@@ -13,7 +13,7 @@ Ten defects found during testing are logged as [GitHub Issues](https://github.co
 
 ## Tech Stack
 
-Java 21, Maven, Cucumber 8, REST Assured 6, JUnit 6 (JUnit Platform), Mockito, AssertJ, Hamcrest, JaCoCo, Docker, GitHub Actions.
+Java 21, Maven, Cucumber 8, REST Assured 6, JUnit 6 (JUnit Platform), Mockito, AssertJ, JaCoCo, Docker, GitHub Actions.
 
 ## Architecture
 
@@ -153,7 +153,7 @@ Open `cucumber.html` in a browser for a breakdown of every scenario and failure.
 The tests assert what the API *should* do according to Swagger and REST conventions, not its current buggy behaviour, so some failures are expected. On a freshly restarted container, the Cucumber suite returns:
 
 ```text
-Tests run: 59, Failures: 18, Errors: 0, Skipped: 0
+Tests run: 66, Failures: 25, Errors: 0, Skipped: 0
 ```
 
 Each failure maps to a logged defect. Because `testFailureIgnore` is enabled, Maven still finishes with `BUILD SUCCESS`, so always check the summary line. If you see significantly more failures, the container probably wasn't restarted; if everything fails, check that the container is actually up (`docker ps`).
@@ -165,6 +165,7 @@ Scenario Outlines pull their inputs from CSV files in `src/test/resources/testda
 ```gherkin
 Scenario Outline: Request course with invalid id - <case>
   Given I use test case "<case>" from "invalid_course_ids.csv"
+  And I have a valid token
   When I request the test case course
   Then the response status should be the test case status
 
@@ -184,7 +185,7 @@ To add a new case, append a row to the CSV and add its name to the `Examples` ta
 
 ## Unit Tests
 
-The framework code itself (`ApiSpec`, `TestContext`, `CsvReader`, models, and step definitions) is tested with JUnit and Mockito. `Response` and `TestContext` are mocked so the suite runs without Docker. Currently, all 44 unit tests pass with roughly 97% instruction coverage.
+The framework code itself (`ApiSpec`, `TestContext`, `CsvReader`, models, and step definitions) is tested with JUnit and Mockito. `Response` and `TestContext` are mocked so the suite runs without Docker. Currently, all 45 unit tests pass with roughly 97% instruction coverage.
 
 ## Continuous Integration
 

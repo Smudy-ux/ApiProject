@@ -7,7 +7,6 @@ import com.sparta.academy.models.LoginRequest;
 import com.sparta.academy.models.TokenResponse;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
-import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 
 import static io.restassured.RestAssured.given;
@@ -20,8 +19,7 @@ public class CommonSteps {
         this.context = context;
     }
 
-    @When("I have a valid token")
-    public void iHaveAValidToken() {
+    static String validToken() {
         Response loginResponse = given()
                 .spec(ApiSpec.base())
                 .body(new LoginRequest("sparta", "global"))
@@ -29,9 +27,12 @@ public class CommonSteps {
                 .post("/auth/login");
 
         assertThat(loginResponse.statusCode()).isEqualTo(200);
+        return loginResponse.as(TokenResponse.class).getToken();
+    }
 
-        TokenResponse tokenResponse = loginResponse.as(TokenResponse.class);
-        context.setAuthHeader("Bearer " + tokenResponse.getToken());
+    @Given("I have a valid token")
+    public void iHaveAValidToken() {
+        context.setAuthHeader("Bearer " + validToken());
     }
 
     @Then("the response status should be {int}")
@@ -49,8 +50,13 @@ public class CommonSteps {
         theResponseStatusShouldBe(Integer.parseInt(context.getTestData().get("status")));
     }
 
-    @When("I don't have a valid token")
+    @Given("I don't have a valid token")
     public void iDontHaveAValidToken() {
         context.setAuthHeader("Bearer invalid-token");
+    }
+
+    @Given("I don't have a token")
+    public void iDontHaveAToken() {
+        context.setAuthHeader(null);
     }
 }
