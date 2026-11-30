@@ -7,7 +7,7 @@ Automated API test suite for the Sparta Academy API, built with Java 21, Cucumbe
 - `GET /api/Courses` and `GET /api/Courses/{id}`
 - `GET`, `POST`, `PUT`, and `DELETE` on `/api/Spartans`
 
-The 10 defects found during testing (`DEF-001` to `DEF-010`) are logged as [GitHub Issues](https://github.com/Smudy-ux/ApiProject/issues) and tracked on the project Trello board.
+The 10 defects found during testing (`DEF-001` to `DEF-010`) are logged as [GitHub Issues](https://github.com/Smudy-ux/ApiProject/issues) and tracked on the project Trello board. A full write-up with steps, expected vs actual results and screenshots is in [`docs/ApiProject_Defects.md`](docs/ApiProject_Defects.md).
 
 > **Note on the API under test:** The Sparta Academy API (ASP.NET Core 8 with an in-memory database) lives in [`api-tests/src/SpartaAcademyApp/`](api-tests/src/SpartaAcademyApp/). It is only included so Docker can build and run it locally and in CI. The test suite treats it as a black box over HTTP and does not modify its code.
 
@@ -39,6 +39,7 @@ flowchart LR
 ```text
 ApiProject/
 ├── .github/workflows/tests.yaml          # CI pipeline
+├── docs/ApiProject_Defects.md            # Defect log (DEF-001 to DEF-010)
 └── api-tests/
     ├── pom.xml                           # Dependencies, Java 21, baseUrl, Surefire config
     └── src/
