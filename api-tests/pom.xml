@@ -23,6 +23,7 @@
 
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <jacoco.version>0.8.16</jacoco.version>
 
         <!-- Override with: mvn test -DbaseUrl=http://somehost:port -->
         <baseUrl>http://localhost:8080</baseUrl>
@@ -59,7 +60,6 @@
             <groupId>io.rest-assured</groupId>
             <artifactId>rest-assured</artifactId>
             <version>${rest-assured.version}</version>
-            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -87,12 +87,10 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.datatype</groupId>
             <artifactId>jackson-datatype-jdk8</artifactId>
-            <scope>test</scope>
         </dependency>
 
         <dependency>
@@ -139,6 +137,32 @@
                         <baseUrl>${baseUrl}</baseUrl>
                     </systemPropertyVariables>
                 </configuration>
+            </plugin>
+            <!--
+                Code coverage for src/main. Run the unit tests and open the report:
+                  mvn test -Dtest='!RunCucumberTest' -Dsurefire.failIfNoSpecifiedTests=false
+                  target/site/jacoco/index.html  (also jacoco.xml and jacoco.csv)
+                Skip it with -Djacoco.skip=true (CI does this for the Cucumber run).
+            -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
