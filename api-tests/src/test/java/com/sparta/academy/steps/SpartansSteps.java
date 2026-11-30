@@ -21,6 +21,7 @@ public class SpartansSteps {
     private SpartansItem newSpartanRequest;
     private Integer createdSpartanId;
     private String createdLastName;
+    private Map<String, Object> lastSpartanBody;
 
     public SpartansSteps(TestContext context) {
         this.context = context;
@@ -163,11 +164,28 @@ public class SpartansSteps {
     // Setup for DELETE tests.
     @And("a spartan exists that I can delete")
     public void aSpartanExistsThatICanDelete() {
-        String lastName = "Tester" + System.currentTimeMillis();
-        createdLastName = lastName;
+        postSpartanWithCourseObject();
+        createdSpartanId = findSpartanIdByLastName(createdLastName);
+
+        MatcherAssert.assertThat("setup: spartan to delete should have been created", createdSpartanId, notNullValue());
+    }
+
+    @And("I create a spartan with a full course object")
+    public void iCreateASpartanWithAFullCourseObject() {
+        context.setResponse(postSpartanWithCourseObject());
+    }
+
+    @Then("that spartan should be saved")
+    public void thatSpartanShouldBeSaved() {
+        createdSpartanId = findSpartanIdByLastName(createdLastName);
+        MatcherAssert.assertThat("spartan " + createdLastName + " should be in the list", createdSpartanId, notNullValue());
+    }
+
+    private Response postSpartanWithCourseObject() {
+        createdLastName = "Tester" + System.currentTimeMillis();
         Map<String, Object> body = Map.of(
                 "firstName", "Testing",
-                "lastName", lastName,
+                "lastName", createdLastName,
                 "university", "Oxford University",
                 "degree", "Computer Science",
                 "graduated", false,
@@ -178,15 +196,30 @@ public class SpartansSteps {
                         "startDate", "2023-04-01T00:00:00",
                         "endDate", "2023-06-01T00:00:00"));
 
-        spartanRequest().body(body).when().post();
+        lastSpartanBody = body;
+        return spartanRequest().body(body).when().post();
+    }
 
-        createdSpartanId = Arrays.stream(allSpartans())
+    // DEF-008: sending the exact same spartan again should be rejected, not saved twice.
+    @And("I create the same spartan again")
+    public void iCreateTheSameSpartanAgain() {
+        context.setResponse(spartanRequest().body(lastSpartanBody).when().post());
+    }
+
+    @Then("there should be only one spartan with that name")
+    public void thereShouldBeOnlyOneSpartanWithThatName() {
+        long count = Arrays.stream(allSpartans())
+                .filter(sp -> createdLastName.equals(sp.getLastName()))
+                .count();
+        MatcherAssert.assertThat("spartans with last name " + createdLastName, count, is(1L));
+    }
+
+    private Integer findSpartanIdByLastName(String lastName) {
+        return Arrays.stream(allSpartans())
                 .filter(sp -> lastName.equals(sp.getLastName()))
                 .map(SpartansItem::getId)
                 .findFirst()
                 .orElse(null);
-
-        MatcherAssert.assertThat("setup: spartan to delete should have been created", createdSpartanId, notNullValue());
     }
 
     @And("I delete that spartan")

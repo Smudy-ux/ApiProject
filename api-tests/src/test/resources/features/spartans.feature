@@ -177,3 +177,18 @@ Feature: Spartans
       |                                                     |
       | Short                                               |
       | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk |
+
+  @Happy
+  Scenario: Create a spartan with a full course object
+    When I have a valid token
+    And I create a spartan with a full course object
+    Then that spartan should be saved
+    And the response status should be 201
+
+  @Sad
+  Scenario: Create the same spartan twice
+    When I have a valid token
+    And I create a spartan with a full course object
+    And I create the same spartan again
+    Then there should be only one spartan with that name
+    And the response status should be 409
