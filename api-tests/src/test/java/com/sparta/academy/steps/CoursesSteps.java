@@ -8,6 +8,7 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
 import org.hamcrest.MatcherAssert;
 
 import static io.restassured.RestAssured.given;
@@ -22,10 +23,17 @@ public class CoursesSteps {
         this.context = context;
     }
 
+    private RequestSpecification courseRequest() {
+        RequestSpecification request = given().spec(ApiSpec.courses());
+        if (context.getAuthHeader() != null) {
+            request.header("Authorization", context.getAuthHeader());
+        }
+        return request;
+    }
+
     @When("I request all courses")
     public void iRequestAllCourses() {
-        Response response = given()
-                .spec(ApiSpec.courses())
+        Response response = courseRequest()
                 .when()
                 .get();
 
@@ -36,8 +44,7 @@ public class CoursesSteps {
     public void iRequestCourse(int id) {
         this.requestedCourseId = id;
 
-        Response response = given()
-                .spec(ApiSpec.courses())
+        Response response = courseRequest()
                 .pathParam("id", id)
                 .when()
                 .get("/{id}");
@@ -47,8 +54,7 @@ public class CoursesSteps {
 
     @When("I request course {string}")
     public void iRequestCourseWithInvalidId(String id) {
-        Response response = given()
-                .spec(ApiSpec.courses())
+        Response response = courseRequest()
                 .pathParam("id", id)
                 .when()
                 .get("/{id}");

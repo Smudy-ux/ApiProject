@@ -2,20 +2,23 @@ Feature: Courses
 
   @Happy
   Scenario: Get all courses
-    When I request all courses
+    When I have a valid token
+    And I request all courses
     Then the response status should be 200
     And the response should contain all courses
 
   @Happy
   Scenario: Request one course
-    When I request course 1
+    When I have a valid token
+    And I request course 1
     Then the response status should be 200
     And the response should contain course details
 
   @Sad
   Scenario Outline: Request course with invalid id - <case>
     Given I use test case "<case>" from "invalid_course_ids.csv"
-    When I request the test case course
+    When I have a valid token
+    And I request the test case course
     Then the response status should be the test case status
 
     Examples:
@@ -27,6 +30,18 @@ Feature: Courses
       | letters                |
       | decimal                |
       | symbols                |
+
+  @Sad
+  Scenario: Get all courses with an invalid token
+    When I don't have a valid token
+    And I request all courses
+    Then the response status should be 401
+
+  @Sad
+  Scenario: Request one course with an invalid token
+    When I don't have a valid token
+    And I request course 1
+    Then the response status should be 401
 
   @Sad
   Scenario: Creating a spartan does not add a new course
