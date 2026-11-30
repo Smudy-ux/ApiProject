@@ -11,6 +11,9 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.hamcrest.MatcherAssert;
 
+import java.util.Arrays;
+import java.util.List;
+
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
@@ -99,6 +102,18 @@ public class CoursesSteps {
         MatcherAssert.assertThat(courses[0].getTrainer(), equalTo("Phil Windridge"));
         MatcherAssert.assertThat(courses[0].getSpartans(), hasItems("Sparty McFly", "Ada Lovelace"));
         MatcherAssert.assertThat(courses[0].getLinks().get(0).getHref(), equalTo("/api/Courses/1"));
+    }
+
+    @Then("every course should have a stream name between {int} and {int} characters")
+    public void everyCourseShouldHaveAStreamNameBetween(int min, int max) {
+        CourseItem[] courses = context.getResponse().as(CourseItem[].class);
+
+        List<String> invalid = Arrays.stream(courses)
+                .filter(c -> c.getStream() == null || c.getStream().length() < min || c.getStream().length() > max)
+                .map(c -> c.getName() + " -> \"" + c.getStream() + "\"")
+                .toList();
+
+        MatcherAssert.assertThat("courses with an invalid stream name", invalid, empty());
     }
 
     @And("the response should contain course details")

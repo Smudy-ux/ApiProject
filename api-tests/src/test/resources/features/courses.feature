@@ -31,6 +31,13 @@ Feature: Courses
       | decimal                |
       | symbols                |
 
+  @Happy
+  Scenario: Every course has a valid stream name
+    When I have a valid token
+    And I request all courses
+    Then the response status should be 200
+    And every course should have a stream name between 6 and 50 characters
+
   @Sad
   Scenario: Get all courses with an invalid token
     When I don't have a valid token
