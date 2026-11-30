@@ -64,6 +64,14 @@ class CommonStepsTest {
     }
 
     @Test
+    @DisplayName("\"I don't have a token\" clears the auth header")
+    void noTokenClearsHeader() {
+        steps.iDontHaveAToken();
+
+        verify(context).setAuthHeader(null);
+    }
+
+    @Test
     @DisplayName("\"I use test case\" loads that CSV row into the context")
     void testCaseIsLoaded() {
         steps.iUseTestCaseFrom("letters", "invalid_course_ids.csv");

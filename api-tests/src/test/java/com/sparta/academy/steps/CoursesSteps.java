@@ -3,19 +3,17 @@ package com.sparta.academy.steps;
 import com.sparta.academy.client.ApiSpec;
 import com.sparta.academy.context.TestContext;
 import com.sparta.academy.models.CourseItem;
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
-import org.hamcrest.MatcherAssert;
 
 import java.util.Arrays;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
-import static org.hamcrest.Matchers.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class CoursesSteps {
     private final TestContext context;
@@ -46,17 +44,10 @@ public class CoursesSteps {
     @When("I request course {int}")
     public void iRequestCourse(int id) {
         this.requestedCourseId = id;
-
-        Response response = courseRequest()
-                .pathParam("id", id)
-                .when()
-                .get("/{id}");
-
-        context.setResponse(response);
+        requestCourse(String.valueOf(id));
     }
 
-    @When("I request course {string}")
-    public void iRequestCourseWithInvalidId(String id) {
+    private void requestCourse(String id) {
         Response response = courseRequest()
                 .pathParam("id", id)
                 .when()
@@ -67,7 +58,7 @@ public class CoursesSteps {
 
     @When("I request the test case course")
     public void iRequestTheTestCaseCourse() {
-        iRequestCourseWithInvalidId(context.getTestData().get("id"));
+        requestCourse(context.getTestData().get("id"));
     }
 
     @Given("I note how many courses there are")
@@ -77,7 +68,7 @@ public class CoursesSteps {
 
     @Then("the number of courses should not have changed")
     public void theNumberOfCoursesShouldNotHaveChanged() {
-        MatcherAssert.assertThat("number of courses", countCourses(), is(courseCountBefore));
+        assertThat(countCourses()).as("number of courses").isEqualTo(courseCountBefore);
     }
 
     private int countCourses() {
@@ -91,17 +82,17 @@ public class CoursesSteps {
                 .length;
     }
 
-    @And("the response should contain all courses")
+    @Then("the response should contain all courses")
     public void theResponseShouldContainAllCourses() {
         CourseItem[] courses = context.getResponse().as(CourseItem[].class);
 
-        MatcherAssert.assertThat(courses.length, is(5));
-        MatcherAssert.assertThat(courses[0].getId(), is(1));
-        MatcherAssert.assertThat(courses[0].getName(), equalTo("TECH 300"));
-        MatcherAssert.assertThat(courses[0].getStream(), equalTo("C# Dev"));
-        MatcherAssert.assertThat(courses[0].getTrainer(), equalTo("Phil Windridge"));
-        MatcherAssert.assertThat(courses[0].getSpartans(), hasItems("Sparty McFly", "Ada Lovelace"));
-        MatcherAssert.assertThat(courses[0].getLinks().get(0).getHref(), equalTo("/api/Courses/1"));
+        assertThat(courses.length).isEqualTo(5);
+        assertThat(courses[0].getId()).isEqualTo(1);
+        assertThat(courses[0].getName()).isEqualTo("TECH 300");
+        assertThat(courses[0].getStream()).isEqualTo("C# Dev");
+        assertThat(courses[0].getTrainer()).isEqualTo("Phil Windridge");
+        assertThat(courses[0].getSpartans()).contains("Sparty McFly", "Ada Lovelace");
+        assertThat(courses[0].getLinks().get(0).getHref()).isEqualTo("/api/Courses/1");
     }
 
     @Then("every course should have a stream name between {int} and {int} characters")
@@ -113,20 +104,20 @@ public class CoursesSteps {
                 .map(c -> c.getName() + " -> \"" + c.getStream() + "\"")
                 .toList();
 
-        MatcherAssert.assertThat("courses with an invalid stream name", invalid, empty());
+        assertThat(invalid).as("courses with an invalid stream name").isEmpty();
     }
 
-    @And("the response should contain course details")
+    @Then("the response should contain course details")
     public void theResponseShouldContainCourseDetails() {
         CourseItem course = context.getResponse().as(CourseItem.class);
 
-        MatcherAssert.assertThat(course.getId(), is(requestedCourseId));
-        MatcherAssert.assertThat(course.getName(), equalTo("TECH 300"));
-        MatcherAssert.assertThat(course.getStream(), equalTo("C# Dev"));
-        MatcherAssert.assertThat(course.getTrainer(), equalTo("Phil Windridge"));
-        MatcherAssert.assertThat(course.getStartDate(), equalTo("2023-03-01T00:00:00"));
-        MatcherAssert.assertThat(course.getEndDate(), equalTo("2023-05-01T00:00:00"));
-        MatcherAssert.assertThat(course.getSpartans(), hasItems("Sparty McFly", "Ada Lovelace"));
-        MatcherAssert.assertThat(course.getLinks().get(0).getHref(), equalTo("/api/Courses/" + requestedCourseId));
+        assertThat(course.getId()).isEqualTo(requestedCourseId);
+        assertThat(course.getName()).isEqualTo("TECH 300");
+        assertThat(course.getStream()).isEqualTo("C# Dev");
+        assertThat(course.getTrainer()).isEqualTo("Phil Windridge");
+        assertThat(course.getStartDate()).isEqualTo("2023-03-01T00:00:00");
+        assertThat(course.getEndDate()).isEqualTo("2023-05-01T00:00:00");
+        assertThat(course.getSpartans()).contains("Sparty McFly", "Ada Lovelace");
+        assertThat(course.getLinks().get(0).getHref()).isEqualTo("/api/Courses/" + requestedCourseId);
     }
 }

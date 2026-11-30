@@ -1,4 +1,5 @@
 Feature: Authentication
+
   @Happy
   Scenario: Login with valid credentials
     When I log in with username "sparta" and password "global"
