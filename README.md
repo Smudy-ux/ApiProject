@@ -1,49 +1,65 @@
 # Sparta Academy API – Test Framework
 
-Automated API tests for the **Sparta Academy API**, written in Java with **Cucumber (BDD)**, **REST Assured** and **JUnit 6**.
-The tests run against the API in a Docker container, locally and in GitHub Actions.
+Automated API test suite for the Sparta Academy API, built with Java 21, Cucumber 8, REST Assured 6, and JUnit 6. It tests happy paths, sad paths, and edge cases against the API running in Docker, both locally and in GitHub Actions.
 
-| | |
-|---|---|
-| **System under test** | Sparta Academy API (ASP.NET Core 8, in-memory database), in [`api-tests/src/SpartaAcademyApp/`](api-tests/src/SpartaAcademyApp/) |
-| **Test stack** | Java 21, Maven, Cucumber 8, REST Assured 6, JUnit Platform Suite, Hamcrest / AssertJ |
-| **Coverage** | `POST /Auth/login`, `GET /api/Courses`, `GET /api/Courses/{id}`, and `GET`, `POST`, `PUT`, `DELETE` on `/api/Spartans` |
-| **Defects found** | 10, logged as [GitHub Issues](https://github.com/Smudy-ux/ApiProject/issues) |
+**Endpoints covered:**
+- `POST /Auth/login`
+- `GET /api/Courses` and `GET /api/Courses/{id}`
+- `GET`, `POST`, `PUT`, and `DELETE` on `/api/Spartans`
 
-> `SpartaAcademyApp/` is the provided API, included only so it can be built and run in Docker. It is not part of the test framework and is not modified. The tests treat it as a black box over HTTP.
+Ten defects found during testing are logged as [GitHub Issues](https://github.com/Smudy-ux/ApiProject/issues) (`DEF-001` to `DEF-010`).
 
----
+> **Note on the API under test:** The Sparta Academy API (ASP.NET Core 8 with an in-memory database) lives in [`api-tests/src/SpartaAcademyApp/`](api-tests/src/SpartaAcademyApp/). It is included purely so Docker can build and run it. The framework treats it as a black box over HTTP and never modifies its code.
 
-## Project structure
+## Tech Stack
 
+Java 21, Maven, Cucumber 8, REST Assured 6, JUnit 6 (JUnit Platform), Mockito, AssertJ, Hamcrest, JaCoCo, Docker, GitHub Actions.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    F["Feature files<br/>(Gherkin)"] --> S["Step definitions"]
+    D["CSV test data"] --> R["CsvReader"] --> S
+    S <--> C["TestContext<br/>(per scenario)"]
+    S --> A["ApiSpec + models<br/>(REST Assured)"]
+    A --> API[("Sparta Academy API<br/>in Docker")]
+    S --> REP["Cucumber reports"]
 ```
+
+- **Feature files** define expected behaviour in plain English, split by resource and tagged `@Happy` or `@Sad`.
+- **Step definitions** map each Gherkin step to an API call or assertion, with shared steps (authentication, status checks) kept in `CommonSteps`.
+- **TestContext** stores the latest response, auth header, and active CSV row. PicoContainer creates a fresh instance for every scenario so state never leaks.
+- **ApiSpec** centralises the base URL, endpoint paths, and request specifications.
+- **Models** are Jackson POJOs for typed request and response bodies.
+- **CsvReader** loads parameterised test cases from CSV files under `testdata/`.
+
+### Project Structure
+
+```text
 ApiProject/
-├── .github/workflows/tests.yaml        # CI pipeline
-└── api-tests/                          # Maven project
-    ├── pom.xml                         # Dependencies, Java 21, baseUrl, surefire config
+├── .github/workflows/tests.yaml          # CI pipeline
+└── api-tests/
+    ├── pom.xml                           # Dependencies, Java 21, baseUrl, Surefire config
     └── src/
-        ├── SpartaAcademyApp/           # The API under test (.NET 8) and its Dockerfile
+        ├── SpartaAcademyApp/             # Provided .NET 8 API and Dockerfile
+        ├── main/java/com/sparta/academy/
+        │   ├── client/ApiSpec.java       # Base URL, paths, JSON request specs
+        │   ├── context/TestContext.java  # Per-scenario shared state
+        │   ├── data/CsvReader.java       # External CSV loader
+        │   └── models/                   # Request/response POJOs
         └── test/
             ├── java/com/sparta/academy/
-            │   ├── RunCucumberTest.java    # Cucumber suite runner
-            │   ├── client/ApiSpec.java     # Base URL, paths, JSON request specs
-            │   ├── context/TestContext.java# State shared between steps in a scenario
-            │   ├── models/                 # Jackson POJOs for request/response bodies
-            │   └── steps/                  # Step definitions (Common, Auth, Courses, Spartans)
+            │   ├── RunCucumberTest.java  # Cucumber suite runner
+            │   ├── steps/                # Step definitions (Common, Auth, Courses, Spartans)
+            │   └── unit/                 # JUnit + Mockito unit tests
             └── resources/
-                ├── features/               # auth, courses, spartans .feature files
+                ├── features/             # auth, courses, spartans .feature files
+                ├── testdata/             # CSV files for Scenario Outlines
                 └── junit-platform.properties
 ```
 
-| Layer | Responsibility |
-|---|---|
-| **Feature files** | Scenarios in plain English, tagged `@Happy` or `@Sad` |
-| **Step definitions** | One class per resource; `CommonSteps` holds shared steps (get a token, check status code) |
-| **TestContext** | Holds the last response and auth header; a fresh instance per scenario (PicoContainer) |
-| **ApiSpec** | One place for base URL and paths; every request is built from it |
-| **Models** | Typed request and response bodies |
-
-### How a scenario runs
+### How a Scenario Runs
 
 ```mermaid
 sequenceDiagram
@@ -69,121 +85,148 @@ sequenceDiagram
     S->>X: getResponse().as(SpartansItem)
 ```
 
----
-
 ## Prerequisites
 
-- **Java 21** and **Maven 3.9+**
-- **Docker** (no .NET SDK needed, the API builds inside Docker)
-- Ports **8080** and **8081** free
+- Java 21 and Maven 3.9+
+- Docker (no .NET SDK required, as the API builds inside the container)
+- Ports `8080` and `8081` available
+- Postman (optional, for manual exploration)
 
----
-
-## Getting started
+## Setup
 
 ```bash
-# 1. Clone
-git clone https://github.com/Smudy-ux/ApiProject.git
+# 1. Clone the repo
+git clone [https://github.com/Smudy-ux/ApiProject.git](https://github.com/Smudy-ux/ApiProject.git)
 cd ApiProject
 
-# 2. Build and start the API
+# 2. Build and start the API container
 docker build -t spartaacademyapi api-tests/src/SpartaAcademyApp/SpartaAcademyAPI
 docker run -d --name sparta-api -p 8080:8080 -p 8081:8081 spartaacademyapi
 
-# 3. Check it's up (expect 200 and 5 courses)
+# 3. Verify the API is responding (expect 200 and 5 courses)
 curl -i http://localhost:8080/api/Courses
 
-# 4. Run the tests
+# 4. Run the test suite
 cd api-tests
 mvn test
 ```
 
-Swagger UI: <http://localhost:8080/swagger/index.html>. More about the API itself is in its own [README](api-tests/src/SpartaAcademyApp/README.md).
+Swagger UI is available at <http://localhost:8080/swagger/index.html>. For more on the API itself, see its [README](api-tests/src/SpartaAcademyApp/README.md).
 
-### Restart the API before every run
+### Resetting the API Between Runs
 
-The database is in memory, and the tests create, edit and delete data. A second run against the same container gives different results, so reset it first:
+Because the API uses an in-memory database and the suite creates, updates, and deletes records, running the tests twice against the same container produces inconsistent results. Restart it before each full run:
 
 ```bash
 docker restart sparta-api
 ```
 
-Other useful commands: `docker logs sparta-api` (stack traces for 500 errors), `docker stop sparta-api`, `docker rm -f sparta-api`.
+Handy container commands: `docker logs sparta-api` (useful for 500 stack traces), `docker stop sparta-api`, and `docker rm -f sparta-api`.
 
----
+## Running the Tests
 
-## Running the tests
+Run all Maven commands from inside `api-tests/`:
 
-All commands run from `api-tests/`.
-
-| What | Command |
-|---|---|
-| Everything | `mvn test` |
-| By tag | `mvn test -Dcucumber.filter.tags="@Happy"` |
-| One feature | `mvn test -Dcucumber.features=src/test/resources/features/auth.feature` |
-| One scenario (by line) | `mvn test -Dcucumber.features=src/test/resources/features/spartans.feature:63` |
-| By scenario name | `mvn test -Dcucumber.filter.name="Delete a spartan"` |
-| Another host | `mvn test -DbaseUrl=http://localhost:9090` |
+```bash
+mvn test                                                                     # Full suite (unit + API)
+mvn test -Dtest=RunCucumberTest                                              # API tests only
+mvn test -Dtest='!RunCucumberTest' -Dsurefire.failIfNoSpecifiedTests=false   # Unit tests only
+mvn test -Dcucumber.filter.tags="@Happy"                                     # Filter by tag
+mvn test -Dcucumber.features=src/test/resources/features/auth.feature        # Single feature file
+mvn test -Dcucumber.features=src/test/resources/features/spartans.feature:63 # Single scenario by line
+mvn test -Dcucumber.filter.name="Delete a spartan"                           # Filter by scenario name
+mvn test -DbaseUrl=http://localhost:9090                                     # Point at another host
+```
 
 ### Reports
 
-Each run writes to `api-tests/target/cucumber-reports/`:
+| Report | Location |
+|---|---|
+| Cucumber (HTML, JSON, JUnit XML) | `api-tests/target/cucumber-reports/` |
+| Unit test results (Surefire) | `api-tests/target/surefire-reports/` |
+| Code coverage (JaCoCo) | `api-tests/target/site/jacoco/index.html` |
 
-- `cucumber.html` – open in a browser to see every scenario and failure
-- `cucumber.json` / `cucumber.xml` – for other tools and CI
+Open `cucumber.html` in a browser for a breakdown of every scenario and failure.
 
-### Expected results
+### Expected Results
 
-The tests check what the API **should** do (per Swagger and REST conventions), not what it currently does, so some failures are expected. Each one maps to a logged defect.
+The tests assert what the API *should* do according to Swagger and REST conventions, not its current buggy behaviour, so some failures are expected. On a freshly restarted container, the Cucumber suite returns:
 
-A run against a freshly restarted container gives:
-
-```
+```text
 Tests run: 59, Failures: 18, Errors: 0, Skipped: 0
 ```
 
-`testFailureIgnore` is on, so Maven still prints `BUILD SUCCESS`. Check the summary line instead. Many more failures usually means the container wasn't restarted; every test failing means the API isn't running (`docker ps`).
+Each failure maps to a logged defect. Because `testFailureIgnore` is enabled, Maven still finishes with `BUILD SUCCESS`, so always check the summary line. If you see significantly more failures, the container probably wasn't restarted; if everything fails, check that the container is actually up (`docker ps`).
 
----
+## Test Data
 
-## Continuous integration
+Scenario Outlines pull their inputs from CSV files in `src/test/resources/testdata/`. The first column holds the case name referenced by the `Examples` table:
+
+```gherkin
+Scenario Outline: Request course with invalid id - <case>
+  Given I use test case "<case>" from "invalid_course_ids.csv"
+  When I request the test case course
+  Then the response status should be the test case status
+
+  Examples:
+    | case    |
+    | zero    |
+    | letters |
+```
+
+```csv
+case,id,status
+zero,0,404
+letters,abc,400
+```
+
+To add a new case, append a row to the CSV and add its name to the `Examples` table. Avoid commas inside field values.
+
+## Unit Tests
+
+The framework code itself (`ApiSpec`, `TestContext`, `CsvReader`, models, and step definitions) is tested with JUnit and Mockito. `Response` and `TestContext` are mocked so the suite runs without Docker. Currently, all 44 unit tests pass with roughly 97% instruction coverage.
+
+## Continuous Integration
 
 [`.github/workflows/tests.yaml`](.github/workflows/tests.yaml) runs on every push and pull request to `main`:
 
 ```mermaid
 flowchart LR
-    A["Push / PR to main"] --> U["unit-tests<br/>compile + non-Cucumber tests"]
+    A["Push / PR to main"] --> U["unit-tests<br/>compile, unit tests & JaCoCo"]
     A --> B["api-tests<br/>build & start API in Docker"]
     B --> T["mvn test -Dtest=RunCucumberTest"]
     U --> M["auto-merge<br/>(PRs only)"]
     T --> M
 ```
 
-1. **unit-tests** – compiles the framework and runs any tests other than the Cucumber suite.
-2. **api-tests** – builds the image from `api-tests/src/SpartaAcademyApp/SpartaAcademyAPI`, starts it, waits for `/api/courses`, runs the Cucumber suite and uploads the **`test-report`** artifact. Container logs are printed on failure.
-3. **auto-merge** – if both jobs pass on a non-draft PR from this repo, the PR is merged automatically.
+1. **unit-tests**: Compiles the project, runs non-Cucumber tests, and uploads Surefire and JaCoCo reports.
+2. **api-tests**: Builds and starts the Docker container, waits for `/api/courses`, runs the Cucumber suite, and uploads the `test-report` artifact. Container logs are printed if anything fails.
+3. **auto-merge**: Automatically merges non-draft PRs from this repository once both jobs pass.
 
----
+## Logging Defects
+
+Before opening an issue, reproduce the bug on a freshly restarted container and inspect `docker logs sparta-api`. Log it as a GitHub Issue titled `DEF-0XX: <short summary>`, including:
+
+- Severity and environment
+- Steps to reproduce
+- Expected vs actual result
+- Related failing scenarios
 
 ## Contributing
 
-1. Branch from `main`: `feature/<area>`, `fix/<description>` or `docs/<topic>`.
-2. Restart the API and run the full suite before pushing.
-3. Open a PR to `main`. It merges automatically once CI passes.
+1. Branch off `main` using `feature/<area>`, `fix/<description>`, or `docs/<topic>`.
+2. Restart the API container and run the full test suite locally before pushing.
+3. Open a pull request to `main` (it merges automatically once CI goes green).
 
-Commit messages: imperative and specific, e.g. `Add DELETE /api/Spartans/{id} tests (happy, 401, invalid ids)`.
+Keep commit messages short and imperative, e.g. `Add DELETE /api/Spartans/{id} tests (happy, 401, invalid ids)`.
 
-### Writing tests
+### Guidelines for Writing Tests
 
-- One feature file per resource; tag every scenario `@Happy` or `@Sad`.
-- Write steps in business language ("I create a spartan with valid details"), not HTTP language.
-- Use `Scenario Outline` + `Examples` for boundaries and invalid data.
-- Assert the **expected** behaviour. If the API differs, keep the expectation and log a defect.
-- Reuse existing steps; put shared ones in `CommonSteps`.
-- Share state only through `TestContext`, never static fields.
-- Build every request from `ApiSpec`; never hard-code a host or port.
-- Don't depend on data from other scenarios. Only seed data (e.g. spartan 1 "Sparty McFly") is fixed.
-
-### Logging defects
-
-Reproduce on a freshly restarted container, check `docker logs sparta-api`, then open a GitHub Issue titled `DEF-0XX: <what is wrong>` with: severity, environment, steps to reproduce, expected vs actual result, and the failing scenarios.
+- Keep one feature file per resource and tag every scenario `@Happy` or `@Sad`.
+- Write Gherkin steps in business language ("I create a spartan with valid details") rather than HTTP terms.
+- Use `Scenario Outline` with CSV files in `testdata/` for boundaries and invalid inputs.
+- Assert the expected behaviour. If the API behaves differently, keep the assertion and log a defect.
+- Reuse existing steps, put shared ones in `CommonSteps`, and share state only through `TestContext` (never static fields).
+- Build all requests through `ApiSpec` instead of hard-coding hosts or ports.
+- Keep scenarios independent; rely only on seed data (such as spartan 1, Sparty McFly).
+- Add or update unit tests whenever you change framework code.
