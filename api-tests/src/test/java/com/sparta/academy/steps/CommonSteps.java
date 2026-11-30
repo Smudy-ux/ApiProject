@@ -2,8 +2,10 @@ package com.sparta.academy.steps;
 
 import com.sparta.academy.client.ApiSpec;
 import com.sparta.academy.context.TestContext;
+import com.sparta.academy.data.CsvReader;
 import com.sparta.academy.models.LoginRequest;
 import com.sparta.academy.models.TokenResponse;
+import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
@@ -35,6 +37,16 @@ public class CommonSteps {
     @Then("the response status should be {int}")
     public void theResponseStatusShouldBe(int status) {
         assertThat(context.getResponse().statusCode()).isEqualTo(status);
+    }
+
+    @Given("I use test case {string} from {string}")
+    public void iUseTestCaseFrom(String caseName, String fileName) {
+        context.setTestData(CsvReader.getRow(fileName, caseName));
+    }
+
+    @Then("the response status should be the test case status")
+    public void theResponseStatusShouldBeTheTestCaseStatus() {
+        theResponseStatusShouldBe(Integer.parseInt(context.getTestData().get("status")));
     }
 
     @When("I don't have a valid token")

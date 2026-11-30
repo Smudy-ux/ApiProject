@@ -6,17 +6,18 @@ Feature: Authentication
     And the response should contain a token
 
   @Sad
-  Scenario Outline: Login with invalid credentials
-    When I log in with username "<username>" and password "<password>"
+  Scenario Outline: Login with invalid credentials - <case>
+    Given I use test case "<case>" from "invalid_logins.csv"
+    When I log in with the test case credentials
     Then the response status should be 401
 
     Examples:
-      | username | password |
-      | sparta   | wrong    |
-      | wrong    | global   |
-      | wrong    | wrong    |
-      | sparta   |          |
-      |          |          |
-      | Sparta   | global   |
-      | sparta   | Global   |
-      | global   | sparta   |
+      | case                          |
+      | wrong password                |
+      | wrong username                |
+      | both wrong                    |
+      | empty password                |
+      | both empty                    |
+      | username wrong case           |
+      | password wrong case           |
+      | username and password swapped |

@@ -13,16 +13,17 @@ Feature: Courses
     And the response should contain course details
 
   @Sad
-  Scenario Outline: Request course with invalid id
-    When I request course "<id>"
-    Then the response status should be <status>
+  Scenario Outline: Request course with invalid id - <case>
+    Given I use test case "<case>" from "invalid_course_ids.csv"
+    When I request the test case course
+    Then the response status should be the test case status
 
     Examples:
-      | id   | status |
-      | 0    | 404    |
-      | -1   | 404    |
-      | 6    | 404    |
-      | 999  | 404    |
-      | abc  | 400    |
-      | 1.5  | 400    |
-      | !@#  | 400    |
+      | case                   |
+      | zero                   |
+      | negative               |
+      | just above last course |
+      | does not exist         |
+      | letters                |
+      | decimal                |
+      | symbols                |

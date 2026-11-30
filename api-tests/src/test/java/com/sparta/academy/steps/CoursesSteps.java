@@ -53,6 +53,11 @@ public class CoursesSteps {
         context.setResponse(response);
     }
 
+    @When("I request the test case course")
+    public void iRequestTheTestCaseCourse() {
+        iRequestCourseWithInvalidId(context.getTestData().get("id"));
+    }
+
     @And("the response should contain all courses")
     public void theResponseShouldContainAllCourses() {
         CourseItem[] courses = context.getResponse().as(CourseItem[].class);

@@ -1,0 +1,8 @@
+case,firstName,lastName,university,degree,courseId,graduated,errorField
+firstName empty,,Smithson,Oxford University,Computer Science,2,true,FirstName
+lastName empty,Janette,,Oxford University,Computer Science,2,true,LastName
+firstName too short,Janet,Smithson,Oxford University,Computer Science,2,true,FirstName
+lastName too short,Janette,Smith,Oxford University,Computer Science,2,true,LastName
+firstName too long,AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk,Smithson,Oxford University,Computer Science,2,true,FirstName
+lastName too long,Janette,AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk,Oxford University,Computer Science,2,true,LastName
+course does not exist,Janette,Smithson,Oxford University,Computer Science,999,true,CourseId

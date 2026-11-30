@@ -1,0 +1,7 @@
+case,firstName,lastName,university,degree,courseId,graduated
+firstName minimum length,Janett,Smithson,Oxford University,Computer Science,2,true
+lastName minimum length,Janette,Smiths,Oxford University,Computer Science,2,true
+firstName maximum length,AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghij,Smithson,Oxford University,Computer Science,2,true
+lastName maximum length,Janette,AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghij,Oxford University,Computer Science,2,true
+university empty,Janette,Smithson,,Computer Science,2,true
+degree empty and not graduated,Janette,Smithson,Oxford University,,2,false
