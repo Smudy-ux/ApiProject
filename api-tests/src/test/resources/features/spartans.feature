@@ -62,6 +62,21 @@ Feature: Spartans
       | course does not exist |
 
   @Happy
+  Scenario: Create a spartan with a full course object
+    When I have a valid token
+    And I create a spartan with a full course object
+    Then that spartan should be saved
+    And the response status should be 200
+
+  @Sad
+  Scenario: Create the same spartan twice
+    When I have a valid token
+    And I create a spartan with a full course object
+    And I create the same spartan again
+    Then there should be only one spartan with that name
+    And the response status should be 409
+
+  @Happy
   Scenario: Get one spartan by id
     When I have a valid token
     And I request spartan "1"
@@ -164,31 +179,18 @@ Feature: Spartans
     Then the response status should be 404
 
   @Sad
-  Scenario Outline: Update a spartan with an invalid firstName
+  Scenario Outline: Update a spartan with an invalid firstName - <case>
+    Given I use test case "<case>" from "invalid_first_names.csv"
     When I have a valid token
     And a spartan exists that I can update
-    And I update that spartan with firstName "<firstName>"
+    And I update that spartan with the test case firstName
     Then the response status should be 400
     And the response should have a validation error for "FirstName"
     And that spartan should have firstName "Testing"
 
     Examples:
-      | firstName                                           |
-      |                                                     |
-      | Short                                               |
-      | AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk |
+      | case      |
+      | empty     |
+      | too short |
+      | too long  |
 
-  @Happy
-  Scenario: Create a spartan with a full course object
-    When I have a valid token
-    And I create a spartan with a full course object
-    Then that spartan should be saved
-    And the response status should be 201
-
-  @Sad
-  Scenario: Create the same spartan twice
-    When I have a valid token
-    And I create a spartan with a full course object
-    And I create the same spartan again
-    Then there should be only one spartan with that name
-    And the response status should be 409

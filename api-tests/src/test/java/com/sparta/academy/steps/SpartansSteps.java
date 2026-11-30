@@ -297,6 +297,11 @@ public class SpartansSteps {
         putSpartan(String.valueOf(createdSpartanId), createdSpartanId, firstName, createdLastName);
     }
 
+    @And("I update that spartan with the test case firstName")
+    public void iUpdateThatSpartanWithTheTestCaseFirstName() {
+        iUpdateThatSpartanWithFirstName(context.getTestData().get("firstName"));
+    }
+
     @And("I update that spartan using id {int} in the body")
     public void iUpdateThatSpartanUsingIdInTheBody(int bodyId) {
         putSpartan(String.valueOf(createdSpartanId), bodyId, "Updated", createdLastName);

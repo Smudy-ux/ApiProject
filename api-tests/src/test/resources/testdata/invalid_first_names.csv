@@ -1,0 +1,4 @@
+case,firstName
+empty,
+too short,Short
+too long,AbcdefghijAbcdefghijAbcdefghijAbcdefghijAbcdefghijk
